@@ -10,33 +10,44 @@ const MEAL_TYPE_CHOICES: Choice<MealType>[] = MEAL_TYPES.map((t) => ({
   label: MEAL_TYPE_LABELS[t],
 }))
 
-interface Props {
+interface MealTypeProps {
   /** 同じ画面に2つ置くとき（記録用と編集用）に id がぶつからないようにする */
   idPrefix: string
   mealType: MealType
   onMealTypeChange: (mealType: MealType) => void
+}
+
+/** 朝・昼・夕・間食の選択 */
+export function MealTypeField({ idPrefix, mealType, onMealTypeChange }: MealTypeProps) {
+  const id = `${idPrefix}-mealType`
+  return (
+    <Field id={id} label="区分" group>
+      <ChoiceGroup
+        id={id}
+        name={id}
+        layout="row"
+        choices={MEAL_TYPE_CHOICES}
+        value={mealType}
+        onChange={onMealTypeChange}
+      />
+    </Field>
+  )
+}
+
+interface Props {
+  idPrefix: string
   values: MealFormValues
   errors: MealFormErrors
   onChange: (values: MealFormValues) => void
 }
 
-/** 区分・品名・kcal の入力欄（記録と編集で共通） */
-export function MealFields({ idPrefix, mealType, onMealTypeChange, values, errors, onChange }: Props) {
+/** 品名・kcal の入力欄（記録と編集で共通） */
+export function MealFields({ idPrefix, values, errors, onChange }: Props) {
   const kcalRef = useRef<HTMLInputElement>(null)
   const id = (name: string) => `${idPrefix}-${name}`
 
   return (
     <>
-      <Field id={id('mealType')} label="区分" group>
-        <ChoiceGroup
-          id={id('mealType')}
-          name={id('mealType')}
-          layout="row"
-          choices={MEAL_TYPE_CHOICES}
-          value={mealType}
-          onChange={onMealTypeChange}
-        />
-      </Field>
 
       <Field id={id('name')} label="品名" error={errors.name}>
         <div className="input-box" data-invalid={!!errors.name || undefined}>

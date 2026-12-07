@@ -146,7 +146,7 @@ export function WeightScreen() {
           )}
         </div>
 
-        <Toast message={toast.message} />
+        <Toast toast={toast.toast} onHide={toast.hide} />
       </div>
 
       <WeightHistory entries={entries} today={today} selected={date} onSelect={selectDate} />

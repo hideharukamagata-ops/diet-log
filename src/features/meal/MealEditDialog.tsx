@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { parseMealInput, type MealFormErrors, type MealFormValues } from '../../lib/meal'
 import { deleteMeal, updateMeal } from '../../lib/mealRepo'
 import type { MealEntry, MealType } from '../../lib/types'
-import { MealFields } from './MealFields'
+import { MealFields, MealTypeField } from './MealFields'
 
 interface Props {
   meal: MealEntry
@@ -62,10 +62,9 @@ export function MealEditDialog({ meal, onClose, onDone }: Props) {
         <h2 className="sheet__title" id="meal-edit-title">
           記録を直す
         </h2>
+        <MealTypeField idPrefix="edit" mealType={mealType} onMealTypeChange={setMealType} />
         <MealFields
           idPrefix="edit"
-          mealType={mealType}
-          onMealTypeChange={setMealType}
           values={values}
           errors={errors}
           onChange={(next) => {
