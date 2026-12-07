@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { DateSwitcher } from '../../components/DateSwitcher'
 import { Screen } from '../../components/Screen'
-import { addDays, formatDateLabel, formatMonthDay, todayKey, type DateKey } from '../../lib/date'
+import { Toast } from '../../components/Toast'
+import { useToast } from '../../components/useToast'
+import { formatDateLabel, formatMonthDay, todayKey, type DateKey } from '../../lib/date'
 import { useLiveQuery } from '../../lib/useLiveQuery'
 import {
   initialWeightFor,
@@ -17,9 +20,8 @@ export function WeightScreen() {
   const [date, setDate] = useState<DateKey>(today)
   const [input, setInput] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
   const weights = useLiveQuery(listWeights, [])
-  const messageTimer = useRef<number | undefined>(undefined)
+  const toast = useToast()
 
   const entries = weights.status === 'ready' ? weights.value : []
   const recordOfDay = entries.find((e) => e.date === date)
@@ -33,14 +35,6 @@ export function WeightScreen() {
     setSyncedKey(syncKey)
     setInput(initial === null ? '' : initial.toFixed(1))
     setError(null)
-  }
-
-  useEffect(() => () => window.clearTimeout(messageTimer.current), [])
-
-  const showMessage = (text: string) => {
-    setMessage(text)
-    window.clearTimeout(messageTimer.current)
-    messageTimer.current = window.setTimeout(() => setMessage(null), 2500)
   }
 
   const handleStep = (delta: number) => {
@@ -61,7 +55,7 @@ export function WeightScreen() {
       setInput(parsed.value.toFixed(1))
       // 保存したらキーボードを閉じる
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      showMessage(`${formatDateLabel(date, today)}の体重を記録しました`)
+      toast.show(`${formatDateLabel(date, today)}の体重を記録しました`)
     } catch (e) {
       console.error(e)
       setError('保存できませんでした。もう一度「記録する」を押してください。')
@@ -75,7 +69,7 @@ export function WeightScreen() {
       return
     try {
       await deleteWeight(date)
-      showMessage(`${label}の記録を削除しました`)
+      toast.show(`${label}の記録を削除しました`)
     } catch (e) {
       console.error(e)
       setError('削除できませんでした。もう一度お試しください。')
@@ -90,33 +84,7 @@ export function WeightScreen() {
   return (
     <Screen title="体重">
       <div className="weight-entry">
-        <div className="date-switcher">
-          <button
-            type="button"
-            className="date-switcher__button"
-            onClick={() => setDate(addDays(date, -1))}
-            aria-label="前の日"
-          >
-            ‹
-          </button>
-          <p className="date-switcher__label" aria-live="polite">
-            {formatDateLabel(date, today)}
-            {date !== today && (
-              <button type="button" className="date-switcher__today" onClick={() => setDate(today)}>
-                今日に戻る
-              </button>
-            )}
-          </p>
-          <button
-            type="button"
-            className="date-switcher__button"
-            onClick={() => setDate(addDays(date, 1))}
-            disabled={date >= today}
-            aria-label="次の日"
-          >
-            ›
-          </button>
-        </div>
+        <DateSwitcher date={date} today={today} onChange={setDate} />
 
         <div className="weight-input">
           <button
@@ -178,9 +146,7 @@ export function WeightScreen() {
           )}
         </div>
 
-        <p className="toast" role="status" data-visible={!!message || undefined}>
-          {message}
-        </p>
+        <Toast message={toast.message} />
       </div>
 
       <WeightHistory entries={entries} today={today} selected={date} onSelect={selectDate} />

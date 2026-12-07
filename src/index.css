@@ -707,6 +707,181 @@ button {
   margin-top: 10px;
 }
 
+/* ---------- 食事 ---------- */
+
+/* 文字を入れる欄（品名など）は数字より少し小さく */
+.input-box__input--text {
+  font-size: 17px;
+}
+
+.card {
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+/* カードの中の入力欄は、背景を画面と同じ色にして区別する */
+.card .input-box,
+.card .choice__body {
+  background: var(--color-paper);
+}
+
+.card .choice__input:checked + .choice__body {
+  background: var(--color-accent-soft);
+}
+
+.card .field:last-of-type {
+  margin-bottom: 18px;
+}
+
+.day-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 14px;
+  padding: 0 4px;
+}
+
+.day-total__label {
+  color: var(--color-ink-sub);
+  font-weight: 600;
+}
+
+.day-total__value {
+  color: var(--color-accent);
+}
+
+.day-total__value .number {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.day-total__unit {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.meal-form {
+  margin-bottom: 28px;
+}
+
+.meal-form__submit {
+  width: 100%;
+}
+
+.meal-list__empty {
+  padding: 4px 4px 0;
+}
+
+.meal-group + .meal-group {
+  margin-top: 18px;
+}
+
+.meal-group__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 8px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.meal-group__total {
+  font-weight: 600;
+  color: var(--color-ink-sub);
+}
+
+.meal-group__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.meal-group__list li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.meal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.meal-row__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meal-row__kcal {
+  flex-shrink: 0;
+  color: var(--color-ink-sub);
+}
+
+.meal-row__kcal .number {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ---------- 編集用のダイアログ ---------- */
+
+/* キーボードに隠れないよう、画面の上寄せに出す */
+.sheet {
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - var(--safe-top) - 32px);
+  margin: calc(var(--safe-top) + 16px) var(--pad-right) auto var(--pad-left);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  overflow-y: auto;
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.sheet__body {
+  padding: 20px 16px 12px;
+}
+
+.sheet__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sheet .input-box,
+.sheet .choice__body {
+  background: var(--color-paper);
+}
+
+.sheet .choice__input:checked + .choice__body {
+  background: var(--color-accent-soft);
+}
+
+.sheet__buttons {
+  margin-top: 8px;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
