@@ -2,18 +2,26 @@ import { useState } from 'react'
 import { Screen } from '../../components/Screen'
 import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
+import { getExportStatus } from '../../lib/dataRepo'
+import { formatMonthDay, toDateKey, todayKey } from '../../lib/date'
 import { getProfile } from '../../lib/profileRepo'
 import { useLiveQuery } from '../../lib/useLiveQuery'
+import { BackupScreen } from './BackupScreen'
 import { DeleteAllData } from './DeleteAllData'
 import { FavoritesManager } from './FavoritesManager'
 import { ProfileEditor } from './ProfileEditor'
+import type { SettingsPage } from './settingsPage'
 
-type SettingsPage = 'menu' | 'profile' | 'favorites' | 'delete'
+interface Props {
+  /** 最初に開くページ（ホームのお知らせから「書き出し」を直接開くときに使う） */
+  initialPage?: SettingsPage
+}
 
 /** 設定 */
-export function SettingsScreen() {
-  const [page, setPage] = useState<SettingsPage>('menu')
+export function SettingsScreen({ initialPage = 'menu' }: Props) {
+  const [page, setPage] = useState<SettingsPage>(initialPage)
   const profile = useLiveQuery(getProfile, [])
+  const exportStatus = useLiveQuery(getExportStatus, [])
   const toast = useToast()
 
   const open = (next: SettingsPage) => {
@@ -31,10 +39,13 @@ export function SettingsScreen() {
         }}
       />
     )
+  if (page === 'backup') return <BackupScreen onBack={() => open('menu')} />
   if (page === 'favorites') return <FavoritesManager onBack={() => open('menu')} />
-  if (page === 'delete') return <DeleteAllData onBack={() => open('menu')} />
+  if (page === 'delete')
+    return <DeleteAllData onBack={() => open('menu')} onOpenBackup={() => open('backup')} />
 
   const p = profile.status === 'ready' ? profile.value : null
+  const lastExportAt = exportStatus.status === 'ready' ? exportStatus.value.lastExportAt : null
 
   return (
     <Screen title="設定">
@@ -47,6 +58,23 @@ export function SettingsScreen() {
                 <span className="menu-list__sub">
                   目標 <span className="number">{p.goalWeightKg.toFixed(1)}</span> kg・週に体重の{' '}
                   <span className="number">{p.weeklyPacePercent}</span>%
+                </span>
+              )}
+            </span>
+            <span className="menu-list__chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="menu-list__item" onClick={() => open('backup')}>
+            <span className="menu-list__text">
+              データの書き出し・読み込み
+              {exportStatus.status === 'ready' && (
+                <span className="menu-list__sub">
+                  {lastExportAt === null
+                    ? 'まだ書き出していません'
+                    : `前回の書き出し ${formatMonthDay(toDateKey(new Date(lastExportAt)), todayKey())}`}
                 </span>
               )}
             </span>

@@ -4,15 +4,22 @@ import { HomeScreen } from './features/dashboard/HomeScreen'
 import { MealScreen } from './features/meal/MealScreen'
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
+import type { SettingsPage } from './features/settings/settingsPage'
 import { WeightScreen } from './features/weight/WeightScreen'
 import { getProfile } from './lib/profileRepo'
 import { useLiveQuery } from './lib/useLiveQuery'
 
 function App() {
   const [tab, setTab] = useState<TabId>('home')
+  // 設定タブを開くたびに作り直す（key）。ホームのお知らせからは、書き出しのページを直接開く
+  const [settingsStart, setSettingsStart] = useState<{ page: SettingsPage; key: number }>({
+    page: 'menu',
+    key: 0,
+  })
   const profile = useLiveQuery(getProfile, [])
 
-  const changeTab = (next: TabId) => {
+  const changeTab = (next: TabId, settingsPage: SettingsPage = 'menu') => {
+    if (next === 'settings') setSettingsStart((s) => ({ page: settingsPage, key: s.key + 1 }))
     setTab(next)
     window.scrollTo(0, 0)
   }
@@ -50,7 +57,9 @@ function App() {
         {tab === 'home' && <HomeScreen onNavigate={changeTab} />}
         {tab === 'weight' && <WeightScreen />}
         {tab === 'meal' && <MealScreen />}
-        {tab === 'settings' && <SettingsScreen />}
+        {tab === 'settings' && (
+          <SettingsScreen key={settingsStart.key} initialPage={settingsStart.page} />
+        )}
       </main>
       <TabBar current={tab} onChange={changeTab} />
     </div>

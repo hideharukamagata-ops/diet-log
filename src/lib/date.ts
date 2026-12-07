@@ -45,3 +45,12 @@ export function formatDateLabel(key: DateKey, today: DateKey): string {
   if (key === addDays(today, -1)) return '昨日'
   return formatMonthDay(key, today)
 }
+
+/** 日付キー a から b までの日数（b が後なら正）。夏時間などの影響を受けないように日付だけで数える */
+export function daysBetween(a: DateKey, b: DateKey): number {
+  const utc = (key: DateKey) => {
+    const [y, m, d] = key.split('-').map(Number)
+    return Date.UTC(y, m - 1, d)
+  }
+  return Math.round((utc(b) - utc(a)) / 86_400_000)
+}

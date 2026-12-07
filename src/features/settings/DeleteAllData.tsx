@@ -4,13 +4,14 @@ import { useLiveQuery } from '../../lib/useLiveQuery'
 
 interface Props {
   onBack: () => void
+  onOpenBackup: () => void
 }
 
 /**
  * 設定 > すべてのデータを削除。
  * 1回目: このページのボタン、2回目: 確認のダイアログ。削除すると初回設定に戻る。
  */
-export function DeleteAllData({ onBack }: Props) {
+export function DeleteAllData({ onBack, onOpenBackup }: Props) {
   const counts = useLiveQuery(countAllData, [])
   const [confirming, setConfirming] = useState(false)
   const c = counts.status === 'ready' ? counts.value : null
@@ -37,6 +38,12 @@ export function DeleteAllData({ onBack }: Props) {
         <li>目標・プロフィール</li>
         <li>アプリの設定</li>
       </ul>
+      <p className="delete-all__backup">
+        先にデータを書き出しておくと、あとで読み込んで戻せます。
+        <button type="button" className="button button--text delete-all__backup-button" onClick={onOpenBackup}>
+          データを書き出す
+        </button>
+      </p>
       <button
         type="button"
         className="button button--caution-outline delete-all__button"

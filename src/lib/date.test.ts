@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  daysBetween,
   formatDateLabel,
   formatMonthDay,
   parseDateKey,
@@ -78,5 +79,17 @@ describe('addDays', () => {
 
   it('7日前（移動平均の範囲）を求められる', () => {
     expect(addDays('2026-12-07', -6)).toBe('2026-12-01')
+  })
+})
+
+describe('daysBetween', () => {
+  it('日付の差を数える', () => {
+    expect(daysBetween('2026-11-30', '2026-12-07')).toBe(7)
+    expect(daysBetween('2026-12-07', '2026-12-07')).toBe(0)
+    expect(daysBetween('2026-12-07', '2026-12-01')).toBe(-6)
+  })
+
+  it('年やうるう年をまたいでも数える', () => {
+    expect(daysBetween('2027-12-31', '2028-03-01')).toBe(61)
   })
 })

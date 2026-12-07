@@ -1,4 +1,5 @@
 import type { TabId } from '../../components/TabBar'
+import { exportReminder, type ExportReminder } from '../../lib/backup'
 import { buildTrendSeries, weightAxisFor, type TrendPoint } from '../../lib/calc/trend'
 import {
   summarizeCalories,
@@ -8,15 +9,17 @@ import {
 } from '../../lib/dashboard'
 import { formatMonthDay, parseDateKey, todayKey, type DateKey } from '../../lib/date'
 import { formatKcal, sumKcal } from '../../lib/meal'
+import { getExportStatus } from '../../lib/dataRepo'
 import { listMealsByDate } from '../../lib/mealRepo'
 import { getProfile } from '../../lib/profileRepo'
 import type { Profile } from '../../lib/types'
 import { useLiveQuery } from '../../lib/useLiveQuery'
 import { listWeights } from '../../lib/weightRepo'
+import type { SettingsPage } from '../settings/settingsPage'
 import { WeightTrendChart } from './WeightTrendChart'
 
 interface Props {
-  onNavigate: (tab: TabId) => void
+  onNavigate: (tab: TabId, settingsPage?: SettingsPage) => void
 }
 
 const kg = (value: number) => value.toFixed(1)
@@ -29,6 +32,7 @@ export function HomeScreen({ onNavigate }: Props) {
       profile: await getProfile(),
       weights: await listWeights(),
       meals: await listMealsByDate(today),
+      exportStatus: await getExportStatus(),
     }),
     [today],
   )
@@ -41,14 +45,23 @@ export function HomeScreen({ onNavigate }: Props) {
     )
   }
 
-  const { profile, weights, meals } = data.value
+  const { profile, weights, meals, exportStatus } = data.value
   const weight = summarizeWeight(weights, profile.goalWeightKg, today)
   const series = buildTrendSeries(weights, today)
+  const reminder = exportReminder(
+    exportStatus.lastExportAt,
+    exportStatus.firstUsedAt,
+    parseDateKey(today),
+  )
 
   return (
     <section className="screen">
       <h1 className="screen__title">ホーム</h1>
       <p className="home__date">{formatMonthDay(today, today)}</p>
+
+      {reminder.show && (
+        <ExportReminderCard reminder={reminder} onOpen={() => onNavigate('settings', 'backup')} />
+      )}
 
       <CalorieCard
         today={today}
@@ -63,6 +76,33 @@ export function HomeScreen({ onNavigate }: Props) {
         today={today}
         onRecord={() => onNavigate('weight')}
       />
+    </section>
+  )
+}
+
+/** 書き出しのお知らせ（前回から7日以上たったとき）。責めずに、やさしく */
+function ExportReminderCard({
+  reminder,
+  onOpen,
+}: {
+  reminder: Extract<ExportReminder, { show: true }>
+  onOpen: () => void
+}) {
+  return (
+    <section className="export-reminder" aria-label="データの書き出しのお知らせ">
+      <p className="export-reminder__text">
+        {reminder.neverExported ? (
+          'まだデータを書き出していません。'
+        ) : (
+          <>
+            前回の書き出しから <span className="number">{reminder.days}</span> 日たちました。
+          </>
+        )}
+        機種変更や故障に備えて、書き出しておくと安心です。
+      </p>
+      <button type="button" className="button button--secondary export-reminder__button" onClick={onOpen}>
+        データを書き出す
+      </button>
     </section>
   )
 }
