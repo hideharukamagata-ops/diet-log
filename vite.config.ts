@@ -7,6 +7,13 @@ export default defineConfig(({ command, isPreview }) => ({
   // ビルドと npm run preview ではパスの先頭を /diet-log/ にする（開発サーバーは / のまま）
   base: command === 'build' || isPreview ? '/diet-log/' : '/',
   plugins: [react()],
+  server: {
+    // 同じWi-FiのiPhoneから開けるように、LANの別の端末からの接続も受け付ける
+    host: true,
+    // ポートを5173に固定（使用中ならエラーにする。ファイアウォールの許可をポートで管理しやすくするため）
+    port: 5173,
+    strictPort: true,
+  },
   test: {
     // 計算ロジックのテストだけなので、ブラウザ環境は使わない
     environment: 'node',
