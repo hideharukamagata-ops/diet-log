@@ -62,7 +62,7 @@ function App() {
         <UpdateBanner pwa={pwa} />
         {tab === 'home' && <HomeScreen onNavigate={changeTab} />}
         {tab === 'weight' && <WeightScreen />}
-        {tab === 'meal' && <MealScreen />}
+        {tab === 'meal' && <MealScreen onOpenApiKeySettings={() => changeTab('settings', 'apiKey')} />}
         {tab === 'settings' && (
           <SettingsScreen key={settingsStart.key} initialPage={settingsStart.page} />
         )}

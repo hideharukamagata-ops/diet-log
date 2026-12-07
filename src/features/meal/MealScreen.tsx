@@ -22,6 +22,8 @@ import {
 } from '../../lib/meal'
 import { addMeal, listMealsByDate } from '../../lib/mealRepo'
 import type { Favorite, MealEntry, MealType } from '../../lib/types'
+import { PhotoButton } from '../photo/PhotoButton'
+import { PhotoEstimateScreen } from '../photo/PhotoEstimateScreen'
 import { useLiveQuery } from '../../lib/useLiveQuery'
 import { FavoritePicker } from './FavoritePicker'
 import { MealEditDialog } from './MealEditDialog'
@@ -34,7 +36,12 @@ const EMPTY: MealFormValues = { name: '', kcal: '' }
  * 食事の記録: 区分は時刻から自動で選ぶ。
  * お気に入りはワンタップで、それ以外は品名と kcal を入れて記録する。
  */
-export function MealScreen() {
+interface Props {
+  /** 設定の API キーの画面を開く（写真の解析にキーがないとき） */
+  onOpenApiKeySettings: () => void
+}
+
+export function MealScreen({ onOpenApiKeySettings }: Props) {
   const today = todayKey()
   const [date, setDate] = useState<DateKey>(today)
   const [mealType, setMealType] = useState<MealType>(() => mealTypeForTime(new Date()))
@@ -43,6 +50,8 @@ export function MealScreen() {
   const [alsoFavorite, setAlsoFavorite] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
   const [editing, setEditing] = useState<MealEntry | null>(null)
+  // 写真で記録しているときの写真（保存はせず、この画面を閉じると捨てる）
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
   const meals = useLiveQuery(() => listMealsByDate(date), [date])
   const favorites = useLiveQuery(listFavorites, [])
   const toast = useToast()
@@ -123,6 +132,41 @@ export function MealScreen() {
     }
   }
 
+  /** 手入力の欄に移る（写真の解析が使えないときなど） */
+  const goManual = () => {
+    setPhotoFile(null)
+    requestAnimationFrame(() => {
+      const input = document.getElementById('meal-name')
+      input?.scrollIntoView({ block: 'center' })
+      input?.focus()
+    })
+  }
+
+  if (photoFile) {
+    return (
+      <>
+        <PhotoEstimateScreen
+          file={photoFile}
+          date={date}
+          today={today}
+          initialMealType={mealType}
+          onClose={() => {
+            setPhotoFile(null)
+            window.scrollTo(0, 0)
+          }}
+          onSaved={(message) => {
+            setPhotoFile(null)
+            window.scrollTo(0, 0)
+            toast.show(message)
+          }}
+          onManual={goManual}
+          onOpenSettings={onOpenApiKeySettings}
+        />
+        <Toast toast={toast.toast} onHide={toast.hide} />
+      </>
+    )
+  }
+
   return (
     <Screen title="食事">
       <DateSwitcher date={date} today={today} onChange={setDate} />
@@ -134,6 +178,15 @@ export function MealScreen() {
           <span className="day-total__unit">kcal</span>
         </span>
       </p>
+
+      <PhotoButton
+        onPhoto={(file) => {
+          setPhotoFile(file)
+          window.scrollTo(0, 0)
+        }}
+        onOpenSettings={onOpenApiKeySettings}
+        onManual={goManual}
+      />
 
       <MealTypeField idPrefix="meal" mealType={mealType} onMealTypeChange={setMealType} />
 

@@ -32,3 +32,12 @@ export async function updateMeal(
 export async function deleteMeal(id: number) {
   await db.meals.delete(id)
 }
+
+/** 複数の食事をまとめて記録する（写真から推定した料理を1品ずつ。途中で失敗したら1品も残さない） */
+export async function addMeals(meals: readonly NewMeal[], now: Date = new Date()) {
+  const createdAt = now.getTime()
+  await db.transaction('rw', db.meals, async () => {
+    // 並び順が記録した順になるように、1ミリ秒ずつずらす
+    await db.meals.bulkAdd(meals.map((meal, i) => ({ ...meal, createdAt: createdAt + i })) as MealEntry[])
+  })
+}
