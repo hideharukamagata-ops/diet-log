@@ -43,6 +43,15 @@ export function validateApiKey(input: string): ApiKeyResult {
   return { ok: true, key }
 }
 
+/**
+ * キーを使えるサイトの制限（Google Cloud の「ウェブサイト」の制限）に登録するアドレス。
+ * ブラウザが Google に送るのはサイトの先頭（https://〜.github.io/）だけなので、
+ * /diet-log/ まで含めると一致せずに使えなくなる。サイト全体（/*）を登録する。
+ */
+export function apiKeyWebsitePattern(origin: string): string {
+  return `${origin}/*`
+}
+
 /** 画面に出してよい末尾4文字 */
 export function apiKeyLast4(key: string): string {
   return key.slice(-API_KEY_LIMITS.visibleChars)

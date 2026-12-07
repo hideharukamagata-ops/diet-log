@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { API_KEY_LIMITS, apiKeyLast4, normalizeApiKey, validateApiKey } from './apiKey'
+import {
+  API_KEY_LIMITS,
+  apiKeyLast4,
+  apiKeyWebsitePattern,
+  normalizeApiKey,
+  validateApiKey,
+} from './apiKey'
 
 // テスト用の作り物のキー（本物のキーの形にはしない）
 const FAKE_KEY = 'test-key_0123456789abcdefghijklmnopWXYZ'
@@ -42,6 +48,12 @@ describe('validateApiKey', () => {
     const result = validateApiKey('a'.repeat(API_KEY_LIMITS.maxLength + 1))
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toContain('長すぎます')
+  })
+})
+
+describe('apiKeyWebsitePattern', () => {
+  it('サイト全体（/*）を登録するアドレスにする（/diet-log/ は含めない）', () => {
+    expect(apiKeyWebsitePattern('https://example.github.io')).toBe('https://example.github.io/*')
   })
 })
 

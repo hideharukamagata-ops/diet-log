@@ -54,3 +54,9 @@ export function daysBetween(a: DateKey, b: DateKey): number {
   }
   return Math.round((utc(b) - utc(a)) / 86_400_000)
 }
+
+/** 「12月7日（月） 21:30」の形（書き出した日時の表示用） */
+export function formatDateTime(date: Date, today: DateKey = todayKey()): string {
+  const time = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+  return `${formatMonthDay(toDateKey(date), today)} ${time}`
+}

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { AddToHomeDialog } from '../../components/AddToHomeGuide'
+import { RUNNING_AS_APP } from '../../components/runningAsApp'
 import { Screen } from '../../components/Screen'
 import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
@@ -22,6 +24,7 @@ interface Props {
 /** 設定 */
 export function SettingsScreen({ initialPage = 'menu' }: Props) {
   const [page, setPage] = useState<SettingsPage>(initialPage)
+  const [addHomeOpen, setAddHomeOpen] = useState(false)
   const profile = useLiveQuery(getProfile, [])
   const exportStatus = useLiveQuery(getExportStatus, [])
   const apiKey = useLiveQuery(getApiKeyStatus, [])
@@ -118,6 +121,22 @@ export function SettingsScreen({ initialPage = 'menu' }: Props) {
         </li>
       </ul>
 
+      <ul className="menu-list">
+        <li>
+          <button type="button" className="menu-list__item" onClick={() => setAddHomeOpen(true)}>
+            <span className="menu-list__text">
+              ホーム画面に追加
+              <span className="menu-list__sub">
+                {RUNNING_AS_APP ? 'ホーム画面のアプリで開いています' : 'Safari で開いています'}
+              </span>
+            </span>
+            <span className="menu-list__chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        </li>
+      </ul>
+
       <ul className="menu-list settings__danger">
         <li>
           <button
@@ -136,6 +155,7 @@ export function SettingsScreen({ initialPage = 'menu' }: Props) {
       <p className="settings__disclaimer">
         このアプリの目安カロリーや目標の時期は、一般的な計算式から出した目安です。医療アドバイスではありません。治療中の病気がある方や、妊娠中・授乳中の方は、医師に相談してください。
       </p>
+      {addHomeOpen && <AddToHomeDialog hasData onClose={() => setAddHomeOpen(false)} />}
       <Toast toast={toast.toast} onHide={toast.hide} />
     </Screen>
   )

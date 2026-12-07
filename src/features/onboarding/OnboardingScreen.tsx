@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AddToHomeCard } from '../../components/AddToHomeCard'
 import {
   EMPTY_PROFILE_FORM,
   validateProfileForm,
@@ -7,6 +8,7 @@ import {
   type ProfileInput,
 } from '../../lib/profileForm'
 import { saveInitialProfile } from '../../lib/profileRepo'
+import { BackupImport } from '../settings/BackupImport'
 import { focusFirstError } from './focusFirstError'
 import { PlanResult } from './PlanResult'
 import { ProfileForm } from './ProfileForm'
@@ -100,9 +102,22 @@ export function OnboardingScreen() {
   return (
     <section className="screen">
       <h1 className="screen__title">はじめの設定</h1>
+      <AddToHomeCard hasData={false} />
       <p className="screen__lead">
         1日の目安カロリーを計算するために、いくつか教えてください。入力した内容は、この端末の中だけに保存されます。
       </p>
+      <div className="onboarding-restore">
+        <p className="onboarding-restore__text">
+          機種変更などで、前に書き出したデータがあるときは、入力しなくても読み込んで始められます。
+        </p>
+        {/* 読み込むとプロフィールが入り、App がホームに切り替える */}
+        <BackupImport
+          currentCounts={null}
+          buttonLabel="書き出したデータを読み込む"
+          buttonClassName="button button--text onboarding-restore__button"
+          onDone={() => {}}
+        />
+      </div>
       <ProfileForm
         values={values}
         errors={errors}

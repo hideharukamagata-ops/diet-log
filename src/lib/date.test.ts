@@ -3,6 +3,7 @@ import {
   addDays,
   daysBetween,
   formatDateLabel,
+  formatDateTime,
   formatMonthDay,
   parseDateKey,
   toDateKey,
@@ -91,5 +92,15 @@ describe('daysBetween', () => {
 
   it('年やうるう年をまたいでも数える', () => {
     expect(daysBetween('2027-12-31', '2028-03-01')).toBe(61)
+  })
+})
+
+describe('formatDateTime', () => {
+  it('日付と時刻（分は2桁）', () => {
+    expect(formatDateTime(new Date(2026, 11, 7, 21, 5), '2026-12-08')).toBe('12月7日（月） 21:05')
+  })
+
+  it('年が違えば年も付ける', () => {
+    expect(formatDateTime(new Date(2025, 0, 2, 8, 30), '2026-12-08')).toBe('2025年1月2日（木） 8:30')
   })
 })

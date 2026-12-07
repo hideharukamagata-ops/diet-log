@@ -1,3 +1,4 @@
+import { AddToHomeCard } from '../../components/AddToHomeCard'
 import type { TabId } from '../../components/TabBar'
 import { exportReminder, type ExportReminder } from '../../lib/backup'
 import { buildTrendSeries, weightAxisFor, type TrendPoint } from '../../lib/calc/trend'
@@ -58,6 +59,8 @@ export function HomeScreen({ onNavigate }: Props) {
     <section className="screen">
       <h1 className="screen__title">ホーム</h1>
       <p className="home__date">{formatMonthDay(today, today)}</p>
+
+      <AddToHomeCard hasData />
 
       {reminder.show && (
         <ExportReminderCard reminder={reminder} onOpen={() => onNavigate('settings', 'backup')} />

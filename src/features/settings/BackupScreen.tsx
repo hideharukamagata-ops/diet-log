@@ -1,43 +1,15 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
-import {
-  BACKUP_MAX_BYTES,
-  backupFileName,
-  buildBackup,
-  countBackup,
-  parseBackup,
-  type BackupCounts,
-  type BackupData,
-} from '../../lib/backup'
-import {
-  getExportStatus,
-  markExported,
-  readBackupData,
-  replaceAllData,
-} from '../../lib/dataRepo'
-import { formatMonthDay, toDateKey, todayKey } from '../../lib/date'
+import { backupFileName, buildBackup, countBackup } from '../../lib/backup'
+import { getExportStatus, markExported, readBackupData } from '../../lib/dataRepo'
+import { formatDateTime } from '../../lib/date'
 import { saveFile } from '../../lib/saveFile'
 import { useLiveQuery } from '../../lib/useLiveQuery'
+import { BackupImport, CountsText } from './BackupImport'
 
 interface Props {
   onBack: () => void
-}
-
-/** 「12月7日（月） 21:30」の形 */
-function formatDateTime(date: Date): string {
-  const time = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
-  return `${formatMonthDay(toDateKey(date), todayKey())} ${time}`
-}
-
-function CountsText({ counts }: { counts: BackupCounts }) {
-  return (
-    <>
-      体重 <span className="number">{counts.weights}</span> 件・食事{' '}
-      <span className="number">{counts.meals}</span> 件・お気に入り{' '}
-      <span className="number">{counts.favorites}</span> 件
-    </>
-  )
 }
 
 /** 設定 > データの書き出し・読み込み */
@@ -47,11 +19,8 @@ export function BackupScreen({ onBack }: Props) {
     async () => ({ data: await readBackupData(), status: await getExportStatus() }),
     [],
   )
-  const inputRef = useRef<HTMLInputElement>(null)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
-  const [importError, setImportError] = useState<string | null>(null)
-  const [pending, setPending] = useState<{ data: BackupData; exportedAt: Date } | null>(null)
   const toast = useToast()
 
   const ready = current.status === 'ready' ? current.value : null
@@ -77,29 +46,6 @@ export function BackupScreen({ onBack }: Props) {
       setExportError(true)
     } finally {
       setExporting(false)
-    }
-  }
-
-  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    // 同じファイルをもう一度選んでも反応するように、選択を空に戻す
-    event.target.value = ''
-    if (!file) return
-    setImportError(null)
-    if (file.size > BACKUP_MAX_BYTES) {
-      setImportError('体重メモの書き出しファイルではないため、読み込めません。')
-      return
-    }
-    try {
-      const result = parseBackup(await file.text())
-      if (!result.ok) {
-        setImportError(result.error)
-        return
-      }
-      setPending({ data: result.data, exportedAt: result.exportedAt })
-    } catch (error) {
-      console.error(error)
-      setImportError('ファイルを読めませんでした。もう一度お試しください。')
     }
   }
 
@@ -155,135 +101,15 @@ export function BackupScreen({ onBack }: Props) {
         <p className="backup-note">
           書き出したファイルを読み込んで、データを戻します。今のデータは、ファイルの内容にすべて置き換わります。
         </p>
-        <input
-          ref={inputRef}
-          id="backup-file"
-          className="visually-hidden"
-          type="file"
-          accept=".json,application/json"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={handleFile}
+        <BackupImport
+          currentCounts={data ? countBackup(data) : null}
+          buttonLabel="ファイルを選ぶ"
+          buttonClassName="button button--secondary backup-card__button"
+          onDone={() => toast.show('データを読み込みました')}
         />
-        {importError && (
-          <p className="field__error backup-error" role="alert">
-            {importError}
-          </p>
-        )}
-        <button
-          type="button"
-          className="button button--secondary backup-card__button"
-          onClick={() => inputRef.current?.click()}
-        >
-          ファイルを選ぶ
-        </button>
       </section>
 
-      {pending && (
-        <ImportConfirmDialog
-          file={pending}
-          currentCounts={data ? countBackup(data) : null}
-          onClose={() => setPending(null)}
-          onDone={() => {
-            setPending(null)
-            toast.show('データを読み込みました')
-          }}
-        />
-      )}
       <Toast toast={toast.toast} onHide={toast.hide} />
     </section>
-  )
-}
-
-interface ConfirmProps {
-  file: { data: BackupData; exportedAt: Date }
-  currentCounts: BackupCounts | null
-  onClose: () => void
-  onDone: () => void
-}
-
-function ImportConfirmDialog({ file, currentCounts, onClose, onDone }: ConfirmProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-    // 誤って置き換えないように、最初は「やめる」を選んだ状態にする
-    cancelRef.current?.focus()
-  }, [])
-
-  const handleImport = async () => {
-    setSaving(true)
-    setFailed(false)
-    try {
-      await replaceAllData(file.data)
-      onDone()
-    } catch (error) {
-      console.error(error)
-      setFailed(true)
-      setSaving(false)
-    }
-  }
-
-  return (
-    <dialog
-      ref={dialogRef}
-      className="sheet"
-      aria-labelledby="import-confirm-title"
-      onClose={onClose}
-      onCancel={onClose}
-    >
-      <div className="sheet__body">
-        <h2 className="sheet__title" id="import-confirm-title">
-          このファイルで置き換えますか？
-        </h2>
-        <dl className="backup-facts">
-          <div>
-            <dt>ファイル</dt>
-            <dd className="import-file">
-              {formatDateTime(file.exportedAt)} に書き出したもの
-              <br />
-              <CountsText counts={countBackup(file.data)} />
-            </dd>
-          </div>
-          {currentCounts && (
-            <div>
-              <dt>今のデータ</dt>
-              <dd className="import-current">
-                <CountsText counts={currentCounts} />
-              </dd>
-            </div>
-          )}
-        </dl>
-        <p className="delete-confirm__text">今のデータは消えて、ファイルの内容に置き換わります。元に戻せません。</p>
-        {failed && (
-          <p className="field__error" role="alert">
-            読み込めませんでした。今のデータはそのままです。もう一度お試しください。
-          </p>
-        )}
-        <div className="button-stack sheet__buttons">
-          <button
-            type="button"
-            className="button button--caution"
-            onClick={handleImport}
-            disabled={saving}
-          >
-            {saving ? '読み込んでいます…' : '読み込む'}
-          </button>
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={onClose}
-            disabled={saving}
-            ref={cancelRef}
-          >
-            やめる
-          </button>
-        </div>
-      </div>
-    </dialog>
   )
 }

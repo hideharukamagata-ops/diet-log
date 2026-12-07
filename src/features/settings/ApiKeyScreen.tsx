@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { CopyField } from '../../components/CopyField'
 import { describedBy } from '../../components/describedBy'
 import { Field } from '../../components/Field'
 import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
-import { validateApiKey } from '../../lib/apiKey'
+import { apiKeyWebsitePattern, validateApiKey } from '../../lib/apiKey'
 import { deleteApiKey, getApiKeyStatus, saveApiKey } from '../../lib/apiKeyRepo'
 import { useLiveQuery } from '../../lib/useLiveQuery'
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const AI_STUDIO_URL = 'https://aistudio.google.com/apikey'
+const CLOUD_CREDENTIALS_URL = 'https://console.cloud.google.com/apis/credentials'
 const INPUT_ID = 'api-key'
 
 /** 設定 > 写真解析の API キー（登録・末尾4文字の表示・削除） */
@@ -110,6 +112,8 @@ export function ApiKeyScreen({ onBack }: Props) {
         </p>
       </details>
 
+      <KeyRestrictionHelp />
+
       {confirmingDelete && (
         <DeleteConfirmDialog
           onClose={() => setConfirmingDelete(false)}
@@ -122,6 +126,39 @@ export function ApiKeyScreen({ onBack }: Props) {
       )}
       <Toast toast={toast.toast} onHide={toast.hide} />
     </section>
+  )
+}
+
+/** キーの使い道を絞る手順（万一キーが漏れても、ほかのサイトや別の API では使えないようにする） */
+function KeyRestrictionHelp() {
+  const pattern = apiKeyWebsitePattern(window.location.origin)
+
+  return (
+    <details className="api-key-help">
+      <summary className="api-key-help__summary">キーの使い道を絞る（おすすめ）</summary>
+      <p className="backup-note">
+        万一キーが他人に知られても悪用されにくいように、このアプリからの写真解析にだけ使えるよう制限をかけます。キーを作ったあとに一度だけ行います。
+      </p>
+      <ol className="api-key-help__steps">
+        <li>下のボタンから Google Cloud の「認証情報」の画面を開き、作ったキーを選びます。</li>
+        <li>
+          「アプリケーションの制限」で「ウェブサイト」を選び、次のアドレスを追加します。
+          <CopyField value={pattern} />
+        </li>
+        <li>「API の制限」で「キーを制限」を選び、「Generative Language API」だけにチェックを入れて保存します。</li>
+      </ol>
+      <a
+        className="button button--secondary api-key-help__link"
+        href={CLOUD_CREDENTIALS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Google Cloud の認証情報を開く
+      </a>
+      <p className="backup-note">
+        アドレスは末尾の「/*」まで入れてください（「/diet-log/」は付けません）。制限が効くまで数分かかることがあります。画面の項目名は変わることがあります。
+      </p>
+    </details>
   )
 }
 
