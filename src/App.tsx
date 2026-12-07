@@ -35,6 +35,8 @@ function App() {
 
   // プロフィールが未登録なら初回設定
   if (profile.value === null) {
+    // 全データの削除のあと、初回設定を終えたらホームから始める
+    if (tab !== 'home') setTab('home')
     return (
       <main className="app__main app__main--no-tabs">
         <OnboardingScreen />

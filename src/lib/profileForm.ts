@@ -1,7 +1,7 @@
 import { ageAt } from './calc/energy'
 import { isGoalBmiSafe, isPaceAllowed, MIN_BMI, minGoalWeightKg } from './calc/safety'
 import { parseDecimal, roundTo1 } from './number'
-import type { ActivityLevel, Sex, WeeklyPacePercent } from './types'
+import type { ActivityLevel, Profile, Sex, WeeklyPacePercent } from './types'
 
 /** 入力欄の値（入力中は文字のまま持つ） */
 export interface ProfileFormValues {
@@ -70,10 +70,19 @@ function inRange(value: number, range: { min: number; max: number }): boolean {
   return value >= range.min && value <= range.max
 }
 
+export interface ValidateProfileOptions {
+  /**
+   * 目標体重が今の体重以上でもよいか（設定画面での変更用）。
+   * 目標に届いたあとも、活動量などを変えられるようにするため。
+   */
+  allowGoalAtOrAboveCurrent?: boolean
+}
+
 /** 入力内容をチェックし、問題がなければ数値に変換して返す */
 export function validateProfileForm(
   values: ProfileFormValues,
   now: Date,
+  options: ValidateProfileOptions = {},
 ): ProfileFormResult {
   const errors: ProfileFormErrors = {}
   const { heightCm: hLimit, weightKg: wLimit } = PROFILE_LIMITS
@@ -126,6 +135,7 @@ export function validateProfileForm(
       `身長 ${heightCm}cm の場合は ${minGoalWeightKg(heightCm).toFixed(1)}kg 以上にしてください。` +
       `BMI ${MIN_BMI} 未満は「低体重」とされ、体への負担が心配されるためです。`
   } else if (
+    !options.allowGoalAtOrAboveCurrent &&
     goalWeightKg !== null &&
     currentWeightKg !== null &&
     goalWeightKg >= currentWeightKg
@@ -164,5 +174,22 @@ export function validateProfileForm(
       activityLevel: values.activityLevel,
       weeklyPacePercent: values.weeklyPacePercent,
     },
+  }
+}
+
+/** 保存済みのプロフィールを入力欄の値にする（設定画面での変更用） */
+export function profileToFormValues(
+  profile: Profile,
+  currentWeightKg: number | null,
+): ProfileFormValues {
+  return {
+    heightCm: String(profile.heightCm),
+    sex: profile.sex,
+    birthYear: String(profile.birthYear),
+    birthMonth: String(profile.birthMonth),
+    currentWeightKg: currentWeightKg === null ? '' : currentWeightKg.toFixed(1),
+    goalWeightKg: profile.goalWeightKg.toFixed(1),
+    activityLevel: profile.activityLevel,
+    weeklyPacePercent: profile.weeklyPacePercent,
   }
 }

@@ -37,10 +37,22 @@ interface Props {
   onChange: (values: ProfileFormValues) => void
   onSubmit: () => void
   submitLabel: string
+  /**
+   * 「今の体重」を書き換えられないようにする（設定画面での変更用）。
+   * 体重の記録は体重タブで行い、ここでは7日平均を表示するだけにする。
+   */
+  currentWeight?: { label: string; hint: string }
 }
 
 /** プロフィールと目標の入力フォーム（初回設定と、設定画面の目標変更で使う） */
-export function ProfileForm({ values, errors, onChange, onSubmit, submitLabel }: Props) {
+export function ProfileForm({
+  values,
+  errors,
+  onChange,
+  onSubmit,
+  submitLabel,
+  currentWeight,
+}: Props) {
   const set = <K extends keyof ProfileFormValues>(key: K, value: ProfileFormValues[K]) =>
     onChange({ ...values, [key]: value })
 
@@ -149,8 +161,17 @@ export function ProfileForm({ values, errors, onChange, onSubmit, submitLabel }:
         </Field>
       </div>
 
-      <Field id="currentWeightKg" label="今の体重" error={errors.currentWeightKg}>
-        <div className="input-box" data-invalid={!!errors.currentWeightKg || undefined}>
+      <Field
+        id="currentWeightKg"
+        label={currentWeight?.label ?? '今の体重'}
+        hint={currentWeight?.hint}
+        error={errors.currentWeightKg}
+      >
+        <div
+          className="input-box"
+          data-invalid={!!errors.currentWeightKg || undefined}
+          data-readonly={currentWeight ? true : undefined}
+        >
           <input
             id="currentWeightKg"
             className="input-box__input number"
@@ -158,10 +179,15 @@ export function ProfileForm({ values, errors, onChange, onSubmit, submitLabel }:
             inputMode="decimal"
             autoComplete="off"
             placeholder="例: 68.5"
+            readOnly={!!currentWeight}
             value={values.currentWeightKg}
             onChange={(e) => set('currentWeightKg', e.target.value)}
             aria-invalid={!!errors.currentWeightKg || undefined}
-            aria-describedby={describedBy('currentWeightKg', false, errors.currentWeightKg)}
+            aria-describedby={describedBy(
+              'currentWeightKg',
+              !!currentWeight,
+              errors.currentWeightKg,
+            )}
           />
           <span className="input-box__unit">kg</span>
         </div>

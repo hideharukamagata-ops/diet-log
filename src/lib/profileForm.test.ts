@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_PROFILE_FORM, validateProfileForm, type ProfileFormValues } from './profileForm'
+import {
+  EMPTY_PROFILE_FORM,
+  profileToFormValues,
+  validateProfileForm,
+  type ProfileFormValues,
+} from './profileForm'
+import type { Profile } from './types'
 
 const NOW = new Date(2026, 11, 7) // 2026年12月7日
 
@@ -100,5 +106,67 @@ describe('validateProfileForm', () => {
   it('上限を超える減量ペースは受け付けない', () => {
     const values = { ...VALID, weeklyPacePercent: 2 } as unknown as ProfileFormValues
     expect(errorsOf(values).weeklyPacePercent).toBeDefined()
+  })
+})
+
+describe('validateProfileForm（設定画面での変更）', () => {
+  const options = { allowGoalAtOrAboveCurrent: true }
+
+  it('目標に届いたあとは、目標が今の体重以上でも保存できる', () => {
+    expect(validateProfileForm({ ...VALID, goalWeightKg: '72.3' }, NOW, options).ok).toBe(true)
+    expect(validateProfileForm({ ...VALID, goalWeightKg: '73' }, NOW, options).ok).toBe(true)
+  })
+
+  it('BMI 18.5 未満の目標は、変更でも設定できない', () => {
+    const result = validateProfileForm({ ...VALID, goalWeightKg: '53.4' }, NOW, options)
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.errors.goalWeightKg).toContain('BMI 18.5')
+  })
+
+  it('ペースの上限も、変更でも同じ', () => {
+    const result = validateProfileForm(
+      { ...VALID, weeklyPacePercent: 1.5 as ProfileFormValues['weeklyPacePercent'] },
+      NOW,
+      options,
+    )
+    expect(result.ok).toBe(false)
+  })
+})
+
+describe('profileToFormValues', () => {
+  const profile: Profile = {
+    id: 'me',
+    heightCm: 170,
+    sex: 'male',
+    birthYear: 1985,
+    birthMonth: 4,
+    activityLevel: 'normal',
+    goalWeightKg: 65,
+    weeklyPacePercent: 0.75,
+    createdAt: 0,
+    updatedAt: 0,
+  }
+
+  it('保存済みの値を入力欄の文字にする（体重は小数第1位まで）', () => {
+    expect(profileToFormValues(profile, 72.46)).toEqual({
+      heightCm: '170',
+      sex: 'male',
+      birthYear: '1985',
+      birthMonth: '4',
+      currentWeightKg: '72.5',
+      goalWeightKg: '65.0',
+      activityLevel: 'normal',
+      weeklyPacePercent: 0.75,
+    })
+  })
+
+  it('体重の記録がなければ、今の体重は空欄', () => {
+    expect(profileToFormValues(profile, null).currentWeightKg).toBe('')
+  })
+
+  it('入力欄に戻した値は、そのままチェックを通る', () => {
+    const result = validateProfileForm(profileToFormValues(profile, 72.3), NOW)
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.value.goalWeightKg).toBe(65)
   })
 })

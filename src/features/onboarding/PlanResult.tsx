@@ -6,12 +6,14 @@ import type { ProfileInput } from '../../lib/profileForm'
 interface Props {
   input: ProfileInput
   now: Date
+  /** 「今」の体重の見出し（設定画面では「今（7日平均）」） */
+  currentLabel?: string
 }
 
 const kcal = (value: number) => Math.round(value).toLocaleString('ja-JP')
 
 /** 入力内容から計算した目安を表示する */
-export function PlanResult({ input, now }: Props) {
+export function PlanResult({ input, now, currentLabel = '今' }: Props) {
   const plan = calcEnergyPlan({
     sex: input.sex,
     weightKg: input.currentWeightKg,
@@ -37,6 +39,11 @@ export function PlanResult({ input, now }: Props) {
           <span className="number">{kcal(plan.targetKcal)}</span>
           <span className="plan__target-unit">kcal</span>
         </p>
+        {remainingKg <= 0 && (
+          <p className="plan__note">
+            目標体重に届いているため、減らす量は 0 にしています（体重を保つ目安です）。
+          </p>
+        )}
         {plan.adjustedToBmr && (
           <p className="plan__note">
             選んだペースだと基礎代謝を下回るため、基礎代謝と同じ値にしています。
@@ -67,7 +74,7 @@ export function PlanResult({ input, now }: Props) {
 
       <dl className="stat-list">
         <div className="stat-list__row">
-          <dt>今</dt>
+          <dt>{currentLabel}</dt>
           <dd>
             <span className="number">{input.currentWeightKg.toFixed(1)}</span> kg
             <span className="stat-list__sub">
@@ -87,7 +94,13 @@ export function PlanResult({ input, now }: Props) {
         <div className="stat-list__row">
           <dt>目標まで</dt>
           <dd>
-            あと <span className="number">{remainingKg.toFixed(1)}</span> kg
+            {remainingKg > 0 ? (
+              <>
+                あと <span className="number">{remainingKg.toFixed(1)}</span> kg
+              </>
+            ) : (
+              '届いています'
+            )}
           </dd>
         </div>
       </dl>
