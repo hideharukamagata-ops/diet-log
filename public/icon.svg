@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 体重メモのアイコン: 毎日の記録（薄い点）と、ゆるやかに下がる7日平均の線。
+       ホーム画面の角丸やマスクで切れないように、絵は中央の円（半径約200）の中に収める -->
+  <rect width="512" height="512" fill="#34509c"/>
+  <g fill="#a9b8e3">
+    <circle cx="156" cy="146" r="17"/>
+    <circle cx="200" cy="250" r="17"/>
+    <circle cx="262" cy="184" r="17"/>
+    <circle cx="312" cy="330" r="17"/>
+    <circle cx="358" cy="254" r="17"/>
+  </g>
+  <path d="M126 184 C 196 198, 236 226, 278 258 S 350 304, 390 306"
+        fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="126" y="362" width="264" height="20" rx="10" fill="#ffffff" opacity="0.35"/>
+</svg>

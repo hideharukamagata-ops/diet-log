@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { TabBar, type TabId } from './components/TabBar'
+import { UpdateBanner } from './components/UpdateBanner'
+import { usePwaUpdate } from './components/usePwaUpdate'
 import { HomeScreen } from './features/dashboard/HomeScreen'
 import { MealScreen } from './features/meal/MealScreen'
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen'
@@ -17,6 +19,7 @@ function App() {
     key: 0,
   })
   const profile = useLiveQuery(getProfile, [])
+  const pwa = usePwaUpdate()
 
   const changeTab = (next: TabId, settingsPage: SettingsPage = 'menu') => {
     if (next === 'settings') setSettingsStart((s) => ({ page: settingsPage, key: s.key + 1 }))
@@ -30,6 +33,7 @@ function App() {
   if (profile.status === 'error') {
     return (
       <main className="app__main app__main--no-tabs">
+        <UpdateBanner pwa={pwa} />
         <section className="screen">
           <h1 className="screen__title">データを読み込めません</h1>
           <p className="screen__lead">
@@ -46,6 +50,7 @@ function App() {
     if (tab !== 'home') setTab('home')
     return (
       <main className="app__main app__main--no-tabs">
+        <UpdateBanner pwa={pwa} />
         <OnboardingScreen />
       </main>
     )
@@ -54,6 +59,7 @@ function App() {
   return (
     <div className="app">
       <main className="app__main">
+        <UpdateBanner pwa={pwa} />
         {tab === 'home' && <HomeScreen onNavigate={changeTab} />}
         {tab === 'weight' && <WeightScreen />}
         {tab === 'meal' && <MealScreen />}
