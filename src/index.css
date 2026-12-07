@@ -18,6 +18,12 @@
   --color-on-accent: #ffffff; /* 藍の上の文字 */
   --color-attention: #8a5a00; /* 入力の確認をお願いするとき（赤は使わない） */
 
+  /* グラフ（色の見分けやすさを検証済み。毎日の値はわざと目立たない灰色） */
+  --chart-trend: #34509c; /* 7日平均の線 */
+  --chart-daily: #8a93a3; /* 毎日の値の点 */
+  --chart-goal: #5d6474; /* 目標の線 */
+  --chart-grid: #e6e9ef; /* 目盛りの横線 */
+
   /* 文字 */
   --font-body:
     -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
@@ -60,6 +66,11 @@
     --color-bar: rgba(18, 20, 25, 0.86);
     --color-on-accent: #121419;
     --color-attention: #e3b25f;
+
+    --chart-trend: #8199e0;
+    --chart-daily: #6f7787;
+    --chart-goal: #9ba2b0;
+    --chart-grid: #2c313b;
   }
 }
 
@@ -1094,4 +1105,276 @@ button {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- ホーム ---------- */
+
+.home__date {
+  margin: -12px 0 18px;
+  color: var(--color-ink-sub);
+  font-weight: 600;
+}
+
+.home-card {
+  margin-bottom: 16px;
+}
+
+.home-card__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-sub);
+}
+
+.home-card__note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--color-ink-sub);
+}
+
+.home-card__button {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* 今日のカロリー: 「あと ○○ kcal」をいちばん大きく */
+.kcal-status {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.kcal-status__value {
+  margin: 0 4px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-accent);
+}
+
+/* 多めの日も責める色にはしない（文字の色で区別するだけ） */
+.kcal-status[data-status='over'] .kcal-status__value {
+  color: var(--color-ink);
+}
+
+.kcal-meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.kcal-meter__fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+
+.kcal-breakdown {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--color-ink-sub);
+}
+
+.kcal-breakdown .number {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* 体重のトレンド */
+.trend-hero {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.trend-hero__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-sub);
+}
+
+.trend-hero__value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--color-accent);
+}
+
+.trend-hero__value .number {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.trend-hero__unit {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.trend-goal {
+  margin: 4px 0 12px;
+  font-size: 15px;
+}
+
+.trend-goal .number {
+  font-weight: 600;
+}
+
+.trend-goal__remaining {
+  font-size: 19px;
+}
+
+.trend-chart {
+  margin: 0 -4px;
+  /* グラフを指でなぞっても、画面の縦スクロールはできるようにする */
+  touch-action: pan-y;
+}
+
+/* フォーカス時の四角い枠は、グラフでは出さない（表で同じ値を見られる） */
+.trend-chart .recharts-wrapper:focus,
+.trend-chart .recharts-surface:focus {
+  outline: none;
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-ink-sub);
+}
+
+.trend-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trend-legend__key {
+  display: inline-block;
+}
+
+.trend-legend__key--trend {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--chart-trend);
+}
+
+.trend-legend__key--daily {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chart-daily);
+}
+
+.trend-legend__key--goal {
+  width: 18px;
+  border-top: 2px dashed var(--chart-goal);
+}
+
+.trend-tooltip {
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+}
+
+.trend-tooltip p {
+  margin: 0;
+}
+
+.trend-tooltip__date {
+  color: var(--color-ink-sub);
+}
+
+.trend-tooltip__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trend-tooltip__key {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.trend-tooltip__key--trend {
+  background: var(--chart-trend);
+}
+
+.trend-tooltip__key--daily {
+  background: var(--chart-daily);
+}
+
+.trend-tooltip__value {
+  min-width: 2.6em;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.trend-tooltip__name {
+  color: var(--color-ink-sub);
+}
+
+.trend-table {
+  margin-top: 8px;
+}
+
+.trend-table__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trend-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.trend-table th,
+.trend-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: right;
+}
+
+.trend-table th[scope='row'],
+.trend-table th[scope='col']:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.trend-table thead th {
+  color: var(--color-ink-sub);
+  font-weight: 600;
+}
+
+.trend-today {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--color-ink-sub);
+}
+
+.trend-today .number {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink);
 }

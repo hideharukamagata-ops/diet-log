@@ -45,7 +45,7 @@ function App() {
   return (
     <div className="app">
       <main className="app__main">
-        {tab === 'home' && <HomeScreen />}
+        {tab === 'home' && <HomeScreen onNavigate={changeTab} />}
         {tab === 'weight' && <WeightScreen />}
         {tab === 'meal' && <MealScreen />}
         {tab === 'settings' && <SettingsScreen />}
