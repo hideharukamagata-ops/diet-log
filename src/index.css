@@ -1538,3 +1538,77 @@ button {
   min-height: 44px;
   background: var(--color-surface);
 }
+
+/* ---------- 写真解析の API キー ---------- */
+
+.api-key-card {
+  margin-bottom: 16px;
+}
+
+.api-key-card .button-stack {
+  margin-top: 0;
+}
+
+.api-key__saved {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.api-key__dots {
+  color: var(--color-ink-sub);
+  letter-spacing: 0.1em;
+}
+
+.api-key__last4 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* 見た目だけ伏せ字にする（type="password" にするとパスワードの保存を勧められるため） */
+.api-key__input[data-masked] {
+  -webkit-text-security: disc;
+}
+
+.api-key__toggle {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.api-key-help__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--color-accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.api-key-help__steps {
+  margin: 4px 0 14px;
+  padding-left: 1.4em;
+  font-size: 15px;
+}
+
+.api-key-help__steps li + li {
+  margin-top: 6px;
+}
+
+.api-key-help__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  text-decoration: none;
+}

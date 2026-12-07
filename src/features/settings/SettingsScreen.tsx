@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Screen } from '../../components/Screen'
 import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
+import { getApiKeyStatus } from '../../lib/apiKeyRepo'
 import { getExportStatus } from '../../lib/dataRepo'
 import { formatMonthDay, toDateKey, todayKey } from '../../lib/date'
 import { getProfile } from '../../lib/profileRepo'
 import { useLiveQuery } from '../../lib/useLiveQuery'
+import { ApiKeyScreen } from './ApiKeyScreen'
 import { BackupScreen } from './BackupScreen'
 import { DeleteAllData } from './DeleteAllData'
 import { FavoritesManager } from './FavoritesManager'
@@ -22,6 +24,7 @@ export function SettingsScreen({ initialPage = 'menu' }: Props) {
   const [page, setPage] = useState<SettingsPage>(initialPage)
   const profile = useLiveQuery(getProfile, [])
   const exportStatus = useLiveQuery(getExportStatus, [])
+  const apiKey = useLiveQuery(getApiKeyStatus, [])
   const toast = useToast()
 
   const open = (next: SettingsPage) => {
@@ -41,6 +44,7 @@ export function SettingsScreen({ initialPage = 'menu' }: Props) {
     )
   if (page === 'backup') return <BackupScreen onBack={() => open('menu')} />
   if (page === 'favorites') return <FavoritesManager onBack={() => open('menu')} />
+  if (page === 'apiKey') return <ApiKeyScreen onBack={() => open('menu')} />
   if (page === 'delete')
     return <DeleteAllData onBack={() => open('menu')} onOpenBackup={() => open('backup')} />
 
@@ -86,6 +90,27 @@ export function SettingsScreen({ initialPage = 'menu' }: Props) {
         <li>
           <button type="button" className="menu-list__item" onClick={() => open('favorites')}>
             <span className="menu-list__text">お気に入りの管理</span>
+            <span className="menu-list__chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="menu-list__item" onClick={() => open('apiKey')}>
+            <span className="menu-list__text">
+              写真解析の API キー
+              {apiKey.status === 'ready' && (
+                <span className="menu-list__sub">
+                  {apiKey.value === null ? (
+                    'まだ登録していません'
+                  ) : (
+                    <>
+                      登録済み（末尾 <span className="number">{apiKey.value.last4}</span>）
+                    </>
+                  )}
+                </span>
+              )}
+            </span>
             <span className="menu-list__chevron" aria-hidden="true">
               ›
             </span>

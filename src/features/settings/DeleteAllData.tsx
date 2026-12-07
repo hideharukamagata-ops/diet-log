@@ -36,7 +36,7 @@ export function DeleteAllData({ onBack, onOpenBackup }: Props) {
           お気に入り<span className="delete-list__count">{c && <><span className="number">{c.favorites}</span> 件</>}</span>
         </li>
         <li>目標・プロフィール</li>
-        <li>アプリの設定</li>
+        <li>アプリの設定（写真解析の API キーを含む）</li>
       </ul>
       <p className="delete-all__backup">
         先にデータを書き出しておくと、あとで読み込んで戻せます。
