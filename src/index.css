@@ -1878,8 +1878,35 @@ button {
   font-weight: 600;
 }
 
+.photo-message__note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-sub);
+}
+
 .photo-message__buttons {
   margin-top: 16px;
+}
+
+.photo-usage {
+  margin-top: 2px;
+}
+
+.api-key-usage {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.api-key-usage__sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-ink-sub);
 }
 
 .photo-result__date {

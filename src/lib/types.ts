@@ -61,7 +61,7 @@ export interface Favorite {
   createdAt: Timestamp
 }
 
-export type SettingKey = 'geminiApiKey' | 'lastExportAt' | 'firstUsedAt'
+export type SettingKey = 'geminiApiKey' | 'lastExportAt' | 'firstUsedAt' | 'photoUsage'
 
 /** キーと値の組で持つ設定 */
 export interface Setting {

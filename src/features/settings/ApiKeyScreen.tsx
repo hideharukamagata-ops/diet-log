@@ -6,6 +6,8 @@ import { Toast } from '../../components/Toast'
 import { useToast } from '../../components/useToast'
 import { apiKeyWebsitePattern, validateApiKey } from '../../lib/apiKey'
 import { deleteApiKey, getApiKeyStatus, saveApiKey } from '../../lib/apiKeyRepo'
+import { PHOTO_DAILY_CONFIRM_COUNT } from '../../lib/photoUsage'
+import { getPhotoUsage } from '../../lib/photoUsageRepo'
 import { useLiveQuery } from '../../lib/useLiveQuery'
 
 interface Props {
@@ -112,6 +114,8 @@ export function ApiKeyScreen({ onBack }: Props) {
         </p>
       </details>
 
+      <FreeTierHelp />
+
       <KeyRestrictionHelp />
 
       {confirmingDelete && (
@@ -126,6 +130,49 @@ export function ApiKeyScreen({ onBack }: Props) {
       )}
       <Toast toast={toast.toast} onHide={toast.hide} />
     </section>
+  )
+}
+
+/**
+ * 無料枠で使えているかの確かめ方。
+ * アプリからはキーが無料枠か有料かを知る方法がないので、AI Studio で見てもらう。
+ */
+function FreeTierHelp() {
+  const usage = useLiveQuery(() => getPhotoUsage(), [])
+
+  return (
+    <details className="api-key-help">
+      <summary className="api-key-help__summary">無料枠で使えているか確かめる</summary>
+      <p className="backup-note">
+        このアプリからは、キーが無料枠か有料かを確かめられません。Google AI Studio で次のように確かめてください。
+      </p>
+      <ol className="api-key-help__steps">
+        <li>下のボタンから Google AI Studio の API キーの画面を開きます。</li>
+        <li>このアプリに登録したキーの行で、「Billing Tier」の欄を見ます。</li>
+        <li>
+          「Set up billing」と出ていれば、支払い方法を登録していない無料枠です。料金はかかりません。「Tier 1」などと出ていれば有料です。
+        </li>
+      </ol>
+      <a
+        className="button button--secondary api-key-help__link"
+        href={AI_STUDIO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Google AI Studio を開く
+      </a>
+      <p className="backup-note">
+        支払い方法を登録して前払いをしない限り、有料にはなりません。無料枠では、1日の上限に達すると解析できなくなるだけです。有料にした場合は、AI Studio で1か月に使う金額の上限を決められます。画面の項目名は変わることがあります。
+      </p>
+      {usage.status === 'ready' && (
+        <p className="api-key-usage">
+          この端末での今日の写真の解析: <span className="number">{usage.value.count}</span> 回
+          <span className="api-key-usage__sub">
+            {PHOTO_DAILY_CONFIRM_COUNT}回に達すると、次の解析の前に確認します。
+          </span>
+        </p>
+      )}
+    </details>
   )
 }
 
