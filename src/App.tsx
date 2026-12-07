@@ -2,15 +2,44 @@ import { useState } from 'react'
 import { TabBar, type TabId } from './components/TabBar'
 import { HomeScreen } from './features/dashboard/HomeScreen'
 import { MealScreen } from './features/meal/MealScreen'
+import { OnboardingScreen } from './features/onboarding/OnboardingScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 import { WeightScreen } from './features/weight/WeightScreen'
+import { getProfile } from './lib/profileRepo'
+import { useLiveQuery } from './lib/useLiveQuery'
 
 function App() {
   const [tab, setTab] = useState<TabId>('home')
+  const profile = useLiveQuery(getProfile, [])
 
   const changeTab = (next: TabId) => {
     setTab(next)
     window.scrollTo(0, 0)
+  }
+
+  // 読み込み中は何も出さない（一瞬で終わるため）
+  if (profile.status === 'loading') return null
+
+  if (profile.status === 'error') {
+    return (
+      <main className="app__main app__main--no-tabs">
+        <section className="screen">
+          <h1 className="screen__title">データを読み込めません</h1>
+          <p className="screen__lead">
+            この端末の保存領域を使えない状態です。Safari のプライベートブラウズでは保存できないため、通常のタブか、ホーム画面に追加したアプリから開いてください。
+          </p>
+        </section>
+      </main>
+    )
+  }
+
+  // プロフィールが未登録なら初回設定
+  if (profile.value === null) {
+    return (
+      <main className="app__main app__main--no-tabs">
+        <OnboardingScreen />
+      </main>
+    )
   }
 
   return (

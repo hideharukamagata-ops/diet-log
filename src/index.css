@@ -15,6 +15,8 @@
   --color-accent: #34509c; /* 藍: 操作できるもの・選択中 */
   --color-accent-soft: rgba(52, 80, 156, 0.1);
   --color-bar: rgba(243, 245, 248, 0.86); /* タブバー（半透明） */
+  --color-on-accent: #ffffff; /* 藍の上の文字 */
+  --color-attention: #8a5a00; /* 入力の確認をお願いするとき（赤は使わない） */
 
   /* 文字 */
   --font-body:
@@ -56,6 +58,8 @@
     --color-accent: #8fa6ea;
     --color-accent-soft: rgba(143, 166, 234, 0.14);
     --color-bar: rgba(18, 20, 25, 0.86);
+    --color-on-accent: #121419;
+    --color-attention: #e3b25f;
   }
 }
 
@@ -113,8 +117,314 @@ button {
   letter-spacing: 0.02em;
 }
 
+/* タブバーがない画面（初回設定など） */
+.app__main--no-tabs {
+  padding-bottom: calc(var(--safe-bottom) + var(--space) * 2);
+}
+
+.screen__lead {
+  margin: 0 0 24px;
+  color: var(--color-ink-sub);
+  font-size: 15px;
+}
+
 .placeholder {
   margin: 0;
+  color: var(--color-ink-sub);
+}
+
+/* ---------- 入力欄 ---------- */
+
+.field {
+  margin-bottom: 22px;
+}
+
+.field__label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field__hint,
+.field__error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.field__hint {
+  color: var(--color-ink-sub);
+}
+
+.field__error {
+  color: var(--color-attention);
+  font-weight: 600;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 入力欄が元々持っている幅より小さく縮められるようにする（はみ出し防止） */
+.field-row > .field {
+  min-width: 0;
+}
+
+.input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.input-box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.input-box[data-invalid] {
+  border-color: var(--color-attention);
+}
+
+.input-box__input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.input-box__input::placeholder {
+  color: var(--color-ink-sub);
+  opacity: 0.6;
+  font-size: 17px;
+}
+
+.input-box__unit {
+  margin-left: 8px;
+  color: var(--color-ink-sub);
+  font-size: 15px;
+}
+
+.input-box--select .input-box__input {
+  cursor: pointer;
+}
+
+/* 未選択の「選ぶ」は、ほかの欄の「例: …」と同じ見た目にする */
+.input-box--select .input-box__input[data-empty] {
+  color: var(--color-ink-sub);
+  font-size: 17px;
+}
+
+/* ---------- 選択肢（大きなラジオボタン） ---------- */
+
+.choices {
+  display: grid;
+  gap: 8px;
+}
+
+.choices--row {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.choice {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+/* 見た目は隠すが、読み上げとキーボード操作には残す */
+.choice__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.choice__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.choices--row .choice__body {
+  align-items: center;
+}
+
+.choice__input:checked + .choice__body {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.choice__input:focus-visible + .choice__body {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.choices[aria-invalid='true'] .choice__body {
+  border-color: var(--color-attention);
+}
+
+.choice__label {
+  font-weight: 600;
+}
+
+.choice__input:checked + .choice__body .choice__label {
+  color: var(--color-accent);
+}
+
+.choice__description {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-sub);
+}
+
+/* ---------- ボタン ---------- */
+
+.button-stack {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.button {
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--secondary {
+  background: transparent;
+  color: var(--color-accent);
+  border-color: var(--color-line);
+}
+
+/* ---------- 初回設定の結果 ---------- */
+
+/* 画面でいちばん目立たせる数字 */
+.plan__target {
+  padding: 4px 0 20px;
+}
+
+.plan__target-label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-sub);
+}
+
+.plan__target-value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--color-accent);
+}
+
+.plan__target-value .number {
+  font-size: 64px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.plan__target-unit {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.plan__note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--color-ink-sub);
+}
+
+.stat-list {
+  margin: 0 0 16px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.stat-list__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 0;
+}
+
+.stat-list__row + .stat-list__row {
+  border-top: 1px solid var(--color-line);
+}
+
+.stat-list dt {
+  color: var(--color-ink-sub);
+}
+
+.stat-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.stat-list dd .number {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.stat-list__sub {
+  display: block;
+  font-size: 13px;
+  color: var(--color-ink-sub);
+}
+
+/* 上の .stat-list dd .number より優先させるため dd を含める */
+.stat-list dd .stat-list__sub .number {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.plan__goal-date {
+  margin: 4px 0 12px;
+}
+
+.plan__disclaimer {
+  margin: 0;
+  font-size: 13px;
   color: var(--color-ink-sub);
 }
 
