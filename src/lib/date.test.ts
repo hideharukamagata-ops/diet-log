@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, toDateKey, todayKey } from './date'
+import {
+  addDays,
+  formatDateLabel,
+  formatMonthDay,
+  parseDateKey,
+  toDateKey,
+  todayKey,
+} from './date'
+
+describe('parseDateKey', () => {
+  it('その日の午前0時（現地時間）になる', () => {
+    const date = parseDateKey('2026-12-07')
+    expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([
+      2026, 11, 7, 0,
+    ])
+  })
+})
+
+describe('formatMonthDay', () => {
+  it('「12月5日（土）」の形', () => {
+    expect(formatMonthDay('2026-12-05', '2026-12-07')).toBe('12月5日（土）')
+  })
+
+  it('今日と違う年なら年をつける', () => {
+    expect(formatMonthDay('2025-12-31', '2026-01-02')).toBe('2025年12月31日（水）')
+  })
+})
+
+describe('formatDateLabel', () => {
+  it('今日・昨日はことばで表す', () => {
+    expect(formatDateLabel('2026-12-07', '2026-12-07')).toBe('今日')
+    expect(formatDateLabel('2026-12-06', '2026-12-07')).toBe('昨日')
+  })
+
+  it('それより前は日付で表す', () => {
+    expect(formatDateLabel('2026-12-04', '2026-12-07')).toBe('12月4日（金）')
+  })
+
+  it('年をまたいだ昨日も「昨日」', () => {
+    expect(formatDateLabel('2025-12-31', '2026-01-01')).toBe('昨日')
+  })
+})
 
 describe('toDateKey', () => {
   it('月と日を2桁にそろえる', () => {

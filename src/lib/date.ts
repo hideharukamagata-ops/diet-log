@@ -17,8 +17,31 @@ export function todayKey(now: Date = new Date()): DateKey {
   return toDateKey(now)
 }
 
+/** 日付キーを、その日の午前0時（現地時間）の Date にする */
+export function parseDateKey(key: DateKey): Date {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
 /** 日付キーに日数を足す（負の数で過去へ） */
 export function addDays(key: DateKey, days: number): DateKey {
-  const [y, m, d] = key.split('-').map(Number)
-  return toDateKey(new Date(y, m - 1, d + days))
+  const date = parseDateKey(key)
+  date.setDate(date.getDate() + days)
+  return toDateKey(date)
+}
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
+
+/** 「12月5日（金）」の形。今日と違う年なら年もつける */
+export function formatMonthDay(key: DateKey, today: DateKey): string {
+  const date = parseDateKey(key)
+  const md = `${date.getMonth() + 1}月${date.getDate()}日（${WEEKDAYS[date.getDay()]}）`
+  return key.slice(0, 4) === today.slice(0, 4) ? md : `${date.getFullYear()}年${md}`
+}
+
+/** 「今日」「昨日」、それより前は「12月5日（金）」の形 */
+export function formatDateLabel(key: DateKey, today: DateKey): string {
+  if (key === today) return '今日'
+  if (key === addDays(today, -1)) return '昨日'
+  return formatMonthDay(key, today)
 }

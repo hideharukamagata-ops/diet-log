@@ -474,6 +474,239 @@ button {
   font-weight: 600;
 }
 
+/* ---------- 共通 ---------- */
+
+/* 画面には出さず、読み上げには残す */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 文字だけのボタン（削除など、目立たせない操作） */
+.button--text {
+  min-height: 44px;
+  background: transparent;
+  color: var(--color-ink-sub);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 保存したときなどの短いお知らせ（タブバーの上に出る） */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 12px);
+  z-index: 10;
+  max-width: calc(100% - var(--space) * 2);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.toast[data-visible] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 体重 ---------- */
+
+.weight-entry {
+  margin-bottom: 32px;
+}
+
+.date-switcher {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.date-switcher__button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.date-switcher__button:disabled {
+  color: var(--color-line);
+  cursor: default;
+}
+
+.date-switcher__label {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.date-switcher__today {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.weight-input {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: center;
+  gap: 10px;
+}
+
+.weight-input__step {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.weight-input__step:active {
+  background: var(--color-accent-soft);
+}
+
+.weight-input__box {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+
+.weight-input__box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.weight-input__box[data-invalid] {
+  border-color: var(--color-attention);
+}
+
+.weight-input__field {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.2;
+  outline: none;
+}
+
+.weight-input__field::placeholder {
+  color: var(--color-line);
+}
+
+.weight-input__unit {
+  margin-left: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink-sub);
+}
+
+.weight-entry__error {
+  text-align: center;
+}
+
+.weight-entry .button-stack {
+  margin-top: 20px;
+  gap: 4px;
+}
+
+/* ---------- 履歴 ---------- */
+
+.history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.history__list li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.history__row {
+  display: grid;
+  grid-template-columns: 1fr auto 64px;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.history__row[aria-current='true'] {
+  background: var(--color-accent-soft);
+}
+
+.history__date {
+  color: var(--color-ink-sub);
+}
+
+.history__value .number {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* 増減は良い悪いをつけず、同じ色で淡々と表示する */
+.history__diff {
+  text-align: right;
+  font-size: 14px;
+  color: var(--color-ink-sub);
+}
+
+.history__more {
+  width: 100%;
+  margin-top: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
