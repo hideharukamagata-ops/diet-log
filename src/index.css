@@ -1,111 +1,172 @@
+/* ============================================================
+   体重メモ: 全体の見た目の基本
+   - 毎日開く道具なので静かに。印象に残す要素は「数字」だけ（丸みのある数字フォント）
+   - 「多め」の表示にも赤は使わない
+   - ダークモードは iPhone の設定に合わせて自動で切り替え
+   ============================================================ */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* 色（ライト） */
+  --color-paper: #f3f5f8; /* 背景 */
+  --color-surface: #ffffff; /* カードや入力欄 */
+  --color-ink: #1c2230; /* 本文 */
+  --color-ink-sub: #5d6474; /* 補足の文字 */
+  --color-line: #dde1e8; /* 区切り線 */
+  --color-accent: #34509c; /* 藍: 操作できるもの・選択中 */
+  --color-accent-soft: rgba(52, 80, 156, 0.1);
+  --color-bar: rgba(243, 245, 248, 0.86); /* タブバー（半透明） */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* 文字 */
+  --font-body:
+    -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+    'Yu Gothic UI', Meiryo, sans-serif;
+  /* 数字は丸みのある SF Pro Rounded（iPhone）。ない環境では本文と同じ */
+  --font-number: ui-rounded, 'SF Pro Rounded', var(--font-body);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  /* 寸法 */
+  --tap-min: 44px; /* 指で押しやすい最小の高さ */
+  --tab-bar-height: 52px;
+  --space: 16px;
+  --radius: 12px;
+
+  /* safe-area（ノッチ・画面下のバー）を避けた左右と上の余白 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --pad-left: max(var(--space), env(safe-area-inset-left, 0px));
+  --pad-right: max(var(--space), env(safe-area-inset-right, 0px));
+
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font-family: var(--font-body);
+  font-size: 16px; /* 16px未満だと iPhone で入力時に画面が拡大されるため */
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --color-paper: #121419;
+    --color-surface: #1c1f26;
+    --color-ink: #e7e9ee;
+    --color-ink-sub: #9ba2b0;
+    --color-line: #2c313b;
+    --color-accent: #8fa6ea;
+    --color-accent-soft: rgba(143, 166, 234, 0.14);
+    --color-bar: rgba(18, 20, 25, 0.86);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+button {
+  touch-action: manipulation; /* ダブルタップでの拡大を防ぐ */
+  cursor: pointer;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
-p {
+
+/* 数字の表示用（体重・カロリーなど） */
+.number {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 画面の骨組み ---------- */
+
+.app__main {
+  padding-top: calc(var(--safe-top) + 12px);
+  padding-left: var(--pad-left);
+  padding-right: var(--pad-right);
+  /* タブバーの下に内容が隠れないように */
+  padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + var(--space));
+}
+
+.screen__title {
+  margin: 8px 0 var(--space);
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.placeholder {
   margin: 0;
+  color: var(--color-ink-sub);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* ---------- タブバー ---------- */
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: var(--safe-bottom);
+  background: var(--color-bar);
+  border-top: 1px solid var(--color-line);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.tab-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tab-bar-height);
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-sub);
+}
+
+.tab-bar__item[aria-current='page'] {
+  color: var(--color-accent);
+}
+
+.tab-bar__icon {
+  width: 26px;
+  height: 26px;
+}
+
+.tab-bar__label {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
